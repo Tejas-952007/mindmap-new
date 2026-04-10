@@ -844,14 +844,29 @@
   border: 1px solid var(--border) !important;
   border-radius: var(--r-md) !important;
   margin-bottom: 0.7rem !important;
-  transition: border-color var(--t-fast) var(--ease) !important;
+  transition: all var(--t-fast) var(--ease) !important;
 }
 [data-testid="stExpander"]:hover {
   border-color: var(--border-hover) !important;
 }
 [data-testid="stExpander"] summary {
+  background: transparent !important;
+  color: var(--text-100) !important;
   font-weight: 600 !important;
-  font-size: 0.9rem !important;
+  font-size: 0.94rem !important;
+  padding: 0.6rem 1rem !important;
+}
+[data-testid="stExpander"] [data-testid="stVerticalBlock"] {
+  padding: 1.25rem 1rem !important;
+  background: rgba(7, 7, 26, 0.4) !important;
+  border-top: 1px solid var(--border);
+}
+.streamlit-expanderHeader {
+  background-color: transparent !important;
+  color: var(--text-100) !important;
+}
+.streamlit-expanderHeader:hover {
+  color: var(--brand-200) !important;
 }
 
 /* ════════════════════════════════════════════════════════════════

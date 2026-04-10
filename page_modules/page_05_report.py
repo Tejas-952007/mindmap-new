@@ -42,13 +42,7 @@ def show(lang: str = "en"):
         ]
         for col, (label, val, color) in zip([c1, c2, c3, c4], metrics):
             with col:
-                st.markdown(f"""
-                <div class="mm-card" style="text-align:center;border-color:{color}40;">
-                    <div style="font-size:1.5rem;font-weight:800;color:{color};
-                                font-family:'Space Grotesk',sans-serif;">{val}</div>
-                    <div style="font-size:0.78rem;color:#64748B;margin-top:4px;">{label}</div>
-                </div>
-                """, unsafe_allow_html=True)
+                st.markdown(f'<div class="mm-card" style="text-align:center; border-color:{color}40; padding:1.2rem;"><div style="font-size:1.6rem; font-weight:800; color:{color}; font-family:\'Space Grotesk\',sans-serif;">{val}</div><div style="font-size:0.8rem; color:#94A3B8; margin-top:6px; font-weight:500;">{label}</div></div>', unsafe_allow_html=True)
 
     # Learning mode assessment
     with st.expander("2. Learning Mode Assessment"):
@@ -157,15 +151,14 @@ def show(lang: str = "en"):
     # Student archetype
     with st.expander(f"{recs.get('archetype_emoji','')} 7. Student Archetype Profile"):
         arch_color = recs.get("archetype_color", "#06B6D4")
-        st.markdown(f"""
-        <div class="mm-card" style="border-color:{arch_color}60;margin-bottom:16px;">
-            <div style="font-size:2rem;">{recs.get('archetype_emoji','')}</div>
-            <div style="font-size:1.2rem;font-weight:700;color:{arch_color};margin:8px 0;">
-                {recs.get('archetype_name','Balanced Learner')}
-            </div>
-            <div style="color:#CBD5E1;line-height:1.7;">{recs.get('archetype_desc','')}</div>
-        </div>
-        """, unsafe_allow_html=True)
+        arch_html = (
+            f'<div class="mm-card" style="border-color:{arch_color}60; margin-bottom:16px; padding:1.8rem;">'
+            f'<div style="font-size:2.5rem; margin-bottom:12px;">{recs.get("archetype_emoji","")}</div>'
+            f'<div style="font-size:1.4rem; font-weight:800; color:{arch_color}; margin-bottom:12px; font-family:\'Space Grotesk\',sans-serif;">{recs.get("archetype_name","Balanced Learner")}</div>'
+            f'<div style="color:#CBD5E1; line-height:1.8; font-size:0.95rem;">{recs.get("archetype_desc","")}</div>'
+            f'</div>'
+        )
+        st.markdown(arch_html, unsafe_allow_html=True)
 
     # 30/60/90 action plan
     with st.expander("⛕ 8. Personalised 30/60/90 Day Action Plan"):
@@ -343,11 +336,7 @@ Contact:
     col_dl1, col_dl2 = st.columns(2)
 
     with col_dl1:
-        st.markdown("""<div class="mm-card" style="text-align:center;border-color:rgba(79,70,229,0.3);">
-            <div style="font-size:1.8rem;margin-bottom:6px;"></div>
-            <div style="font-weight:700;color:#A5B4FC;font-size:0.95rem;">Student Report</div>
-            <div style="font-size:0.78rem;color:#64748B;margin-top:4px;">Full psychological assessment</div>
-        </div>""", unsafe_allow_html=True)
+        st.markdown(f'<div class="mm-card" style="text-align:center; border-color:rgba(79,70,229,0.3); padding:1.2rem; margin-bottom:12px;"><div style="font-size:1.8rem; margin-bottom:8px;">📄</div><div style="font-weight:700; color:#A5B4FC; font-size:1rem;">Student Report</div><div style="font-size:0.8rem; color:#64748B; margin-top:4px;">Full psychological assessment</div></div>', unsafe_allow_html=True)
 
         # Text download (always works)
         st.download_button(
@@ -388,11 +377,7 @@ Contact:
                 st.error(f"PDF generation failed: {e}")
 
     with col_dl2:
-        st.markdown("""<div class="mm-card" style="text-align:center;border-color:rgba(16,185,129,0.3);">
-            <div style="font-size:1.8rem;margin-bottom:6px;"></div>
-            <div style="font-weight:700;color:#10B981;font-size:0.95rem;">Parent Guide</div>
-            <div style="font-size:0.78rem;color:#64748B;margin-top:4px;">Guidance for parents</div>
-        </div>""", unsafe_allow_html=True)
+        st.markdown(f'<div class="mm-card" style="text-align:center; border-color:rgba(16,185,129,0.3); padding:1.2rem; margin-bottom:12px;"><div style="font-size:1.8rem; margin-bottom:8px;">👨‍👩‍👧‍👦</div><div style="font-weight:700; color:#10B981; font-size:1rem;">Parent Guide</div><div style="font-size:0.8rem; color:#64748B; margin-top:4px;">Guidance for parents</div></div>', unsafe_allow_html=True)
 
         # Text download (always works)
         st.download_button(

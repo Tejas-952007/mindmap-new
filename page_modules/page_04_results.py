@@ -186,37 +186,33 @@ def show(lang: str = "en"):
             parts = step.split(" ", 1)
             time_part = parts[0] if len(parts) > 1 else ""
             activity = parts[1] if len(parts) > 1 else step
-            st.markdown(f"""
-            <div style="display:flex; gap:16px; align-items:flex-start;
-                        padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
-                <div style="font-weight:700; color:#818CF8; min-width:90px; font-size:0.88rem;">
-                    {time_part}</div>
-                <div style="color:#CBD5E1; font-size:0.9rem;">{activity}</div>
-            </div>
-            """, unsafe_allow_html=True)
+            routine_html = (
+                f'<div style="display:flex; gap:16px; align-items:flex-start; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05);">'
+                f'<div style="font-weight:700; color:#818CF8; min-width:90px; font-size:0.88rem;">{time_part}</div>'
+                f'<div style="color:#CBD5E1; font-size:0.9rem;">{activity}</div>'
+                f'</div>'
+            )
+            st.markdown(routine_html, unsafe_allow_html=True)
 
     with st.expander("Stress Relief Activities"):
         cols_s = st.columns(3)
         for i, tip in enumerate(recs.get("stress_tips", [])):
             with cols_s[i % 3]:
-                st.markdown(f"""
-                <div class="mm-card" style="text-align:center; min-height:100px;">
-                    <div style="font-size:1.5rem; margin-bottom:8px;">
-                        {"" if i==0 else "" if i==1 else ""}
-                    </div>
-                    <div style="font-size:0.85rem; color:#CBD5E1; line-height:1.5;">{tip}</div>
-                </div>
-                """, unsafe_allow_html=True)
+                card_html = (
+                    f'<div class="mm-card" style="text-align:center; min-height:100px;">'
+                    f'<div style="font-size:0.85rem; color:#CBD5E1; line-height:1.5;">{tip}</div>'
+                    f'</div>'
+                )
+                st.markdown(card_html, unsafe_allow_html=True)
 
     with st.expander("Book Recommendations"):
         for book in recs.get("books", []):
-            st.markdown(f"""
-            <div style="display:flex; gap:12px; align-items:center; padding:10px 0;
-                        border-bottom:1px solid rgba(255,255,255,0.05);">
-                <div style="font-size:1.5rem;"></div>
-                <div style="color:#CBD5E1; font-size:0.93rem;">{book}</div>
-            </div>
-            """, unsafe_allow_html=True)
+            book_html = (
+                f'<div style="display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);">'
+                f'<div style="color:#CBD5E1; font-size:0.93rem;">📚 {book}</div>'
+                f'</div>'
+            )
+            st.markdown(book_html, unsafe_allow_html=True)
 
     with st.expander("◮ Games & Puzzles for Focus"):
         for game in recs.get("games", []):
@@ -234,12 +230,12 @@ def show(lang: str = "en"):
     st.markdown('<div class="mm-section-title">Personalised Study Strategy</div>',
                 unsafe_allow_html=True)
     for tip in recs.get("study_strategy", []):
-        st.markdown(f"""
-        <div style="display:flex; gap:12px; align-items:flex-start; padding:8px 0;
-                    border-bottom:1px solid rgba(255,255,255,0.05);">
-            <div style="color:#CBD5E1; font-size:0.93rem; line-height:1.5;">{tip}</div>
-        </div>
-        """, unsafe_allow_html=True)
+        strategy_html = (
+            f'<div style="display:flex; gap:12px; align-items:flex-start; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05);">'
+            f'<div style="color:#CBD5E1; font-size:0.93rem; line-height:1.5;">{tip}</div>'
+            f'</div>'
+        )
+        st.markdown(strategy_html, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
@@ -256,13 +252,11 @@ def show(lang: str = "en"):
     for col, (title, items, color) in zip(cols_rm, rm_data):
         with col:
             st.markdown(f"""
-            <div class="mm-card" style="border-color:{color}40;">
-                <div style="font-weight:700; color:{color}; margin-bottom:12px; font-size:0.92rem;">
-                    {title}
-                </div>
-                {"".join(f'<div style="color:#CBD5E1;font-size:0.85rem;padding:5px 0;line-height:1.4;border-bottom:1px solid rgba(255,255,255,0.05);">• {item}</div>' for item in items)}
-            </div>
-            """, unsafe_allow_html=True)
+<div class="mm-card" style="border-color:{color}40;">
+    <div style="font-weight:700; color:{color}; margin-bottom:12px; font-size:0.92rem;">{title}</div>
+    {"".join(f'<div style="color:#CBD5E1;font-size:0.85rem;padding:5px 0;line-height:1.4;border-bottom:1px solid rgba(255,255,255,0.05);">• {item}</div>' for item in items)}
+</div>
+""", unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
