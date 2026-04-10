@@ -94,26 +94,26 @@ def generate_student_recommendation(row_dict: dict, scores: dict, col_map: dict)
     health = scores["overall_health"]
     mot = scores["motivation_score"]
 
-    lines = [f"📋 {name} — Overall Health: {health}/100"]
+    lines = [f"{name} — Overall Health: {health}/100"]
 
     if at_risk:
-        lines.append("⚠️ AT-RISK: Requires personal counsellor check-in within 2 weeks.")
+        lines.append("AT-RISK: Requires personal counsellor check-in within 2 weeks.")
     if stress > 65:
-        lines.append(f"🔴 Stress {stress}% — Very high. Suggest workload adjustment and sleep hygiene counselling.")
+        lines.append(f"Stress {stress}% — Very high. Suggest workload adjustment and sleep hygiene counselling.")
     elif stress > 40:
-        lines.append(f"🟡 Stress {stress}% — Moderate. Monitor and provide structured assignment deadlines.")
+        lines.append(f"Stress {stress}% — Moderate. Monitor and provide structured assignment deadlines.")
     else:
-        lines.append(f"🟢 Stress {stress}% — Low. Keep up positive reinforcement.")
+        lines.append(f"Stress {stress}% — Low. Keep up positive reinforcement.")
 
     if mot < 40:
-        lines.append("🎯 Low Motivation — Consider 1-on-1 goal-setting session with mentor.")
+        lines.append("Low Motivation — Consider 1-on-1 goal-setting session with mentor.")
     elif mot < 60:
-        lines.append("🎯 Moderate Motivation — Encourage peer study groups and project-based work.")
+        lines.append("Moderate Motivation — Encourage peer study groups and project-based work.")
     else:
-        lines.append("🎯 High Motivation — Offer advanced/elective opportunities to channel energy.")
+        lines.append("High Motivation — Offer advanced/elective opportunities to channel energy.")
 
     if scores["social_isolation"] > 6:
-        lines.append("👥 High Isolation — Assign to a peer study group or buddy programme.")
+        lines.append("High Isolation — Assign to a peer study group or buddy programme.")
 
     return "\n".join(lines)
 
@@ -122,7 +122,7 @@ def generate_student_recommendation(row_dict: dict, scores: dict, col_map: dict)
 def show(lang: str = "en"):
     st.markdown(f"""
     <div class="mm-hero" style="margin-bottom:20px;">
-        <div style="font-size:2rem;">🏫</div>
+        <div style="font-size:2rem;"></div>
         <h2 style="font-family:'Space Grotesk',sans-serif;color:#A5B4FC;margin:8px 0 4px;font-size:1.6rem;">
             {t('teacher_title', lang)}
         </h2>
@@ -132,8 +132,47 @@ def show(lang: str = "en"):
     </div>
     """, unsafe_allow_html=True)
 
+    def _load_demo_data():
+        data_path = os.path.join(ROOT, "data", "student_data.csv")
+        if os.path.exists(data_path):
+            df = pd.read_csv(data_path)
+            # mapping for student_data.csv
+            demo_map = {
+                "name": "name", "gender": "gender",
+                "sgpa": "cgpa", "study_hours": "study_hours",
+                "sleep_hours": "sleep_hours", "stress_score": "stress_level",
+                "overwhelm": "anxiety_level", "friends_count": "friends_count",
+                "phone_hours": "phone_hours", "atkt": "atkt",
+                "living_situation": "living_situation",
+                "financial_stress": "financial_stress",
+            }
+            demo_map = {k: v for k, v in demo_map.items() if v and v in df.columns}
+
+            results = []
+            for idx, row in df.iterrows():
+                row_dict = row.to_dict()
+                sc = score_student_row(row_dict, demo_map)
+                sc["_recommendation"] = generate_student_recommendation(row_dict, sc, demo_map)
+                sc["_name"] = row_dict.get("name", f"Student_{idx+1}")
+                if "gender" in row_dict:
+                    sc["_gender"] = row_dict["gender"]
+                results.append(sc)
+
+            result_df = pd.DataFrame(results)
+            result_df.insert(0, "Student", result_df.pop("_name"))
+            if "_gender" in result_df.columns:
+                result_df.insert(1, "Gender", result_df.pop("_gender"))
+            result_df["Recommendation"] = result_df.pop("_recommendation")
+
+            st.session_state["teacher_df"] = result_df
+            st.session_state["teacher_raw_df"] = df
+            st.session_state["teacher_col_map"] = demo_map
+            st.rerun()
+        else:
+            st.error("Demo dataset not found. Please run `python generate_data_and_train.py` first.")
+
     # ── Tabs ──────────────────────────────────────────────────
-    tab1, tab2, tab3 = st.tabs(["📤 Upload Class Data", "📊 Class Analysis", "👤 Individual Students"])
+    tab1, tab2, tab3 = st.tabs(["Upload Class Data", "Class Analysis", "Individual Students"])
 
     # ═══════════════════════════════════════════════════════════
     with tab1:
@@ -162,10 +201,10 @@ def show(lang: str = "en"):
                 else:
                     df = pd.read_csv(uploaded_file)
 
-                st.success(f"✅ Loaded {len(df)} students, {len(df.columns)} columns")
+                st.success(f"Loaded {len(df)} students, {len(df.columns)} columns")
                 st.dataframe(df.head(5), use_container_width=True, height=200)
 
-                st.markdown("### 🔗 Map Your Columns")
+                st.markdown("### Map Your Columns")
                 st.markdown("<div style='color:#64748B;font-size:0.82rem;margin-bottom:10px;'>Select which columns in your file correspond to each field. Leave as '– Not in dataset –' if absent.</div>", unsafe_allow_html=True)
 
                 cols = ["– Not in dataset –"] + list(df.columns)
@@ -204,7 +243,7 @@ def show(lang: str = "en"):
 
                 st.markdown("<br>", unsafe_allow_html=True)
 
-                if st.button("🔍 Analyse Class", key="run_analysis", use_container_width=True, type="primary"):
+                if st.button("Analyse Class", key="run_analysis", use_container_width=True, type="primary"):
                     with st.spinner("Analysing all students..."):
                         results = []
                         for _, row in df.iterrows():
@@ -224,65 +263,41 @@ def show(lang: str = "en"):
                         st.session_state["teacher_df"] = result_df
                         st.session_state["teacher_raw_df"] = df
                         st.session_state["teacher_col_map"] = col_map
-                        st.success(f"✅ Analysis complete for {len(result_df)} students!")
-                        st.info("👆 Switch to the **Class Analysis** or **Individual Students** tab to view results.")
+                        st.success(f"Analysis complete for {len(result_df)} students!")
+                        st.info("Switch to the **Class Analysis** or **Individual Students** tab to view results.")
 
             except Exception as e:
-                st.error(f"❌ Error reading file: {e}")
+                st.error(f"Error reading file: {e}")
                 import traceback
                 st.code(traceback.format_exc())
 
         else:
             # Show demo with existing data
             st.markdown("---")
-            st.markdown("### 📂 Or Use Our Demo Dataset (800 Pune Students)")
-            if st.button("▶️ Load Demo Dataset & Analyse", key="demo_data", use_container_width=True):
-                data_path = os.path.join(ROOT, "data", "student_data.csv")
-                if os.path.exists(data_path):
-                    df = pd.read_csv(data_path)
-                    # Auto-map for demo data
-                    demo_map = {
-                        "name": "student_id" if "student_id" in df.columns else None,
-                        "sgpa": "sgpa", "study_hours": "study_hours",
-                        "sleep_hours": "sleep_hours", "stress_score": "stress_base",
-                        "overwhelm": "overwhelm", "friends_count": "friends_count",
-                        "phone_hours": "phone_hours", "atkt": "atkt",
-                        "gender": "gender", "student_type": "student_type",
-                    }
-                    demo_map = {k: v for k, v in demo_map.items() if v and v in df.columns}
-
-                    results = []
-                    for idx, row in df.iterrows():
-                        row_dict = row.to_dict()
-                        sc = score_student_row(row_dict, demo_map)
-                        sc["_recommendation"] = generate_student_recommendation(row_dict, sc, demo_map)
-                        sc["_name"] = f"Student_{idx+1}"
-                        if "student_type" in demo_map and demo_map["student_type"] in row_dict:
-                            sc["_category"] = row_dict[demo_map["student_type"]]
-                        results.append(sc)
-
-                    result_df = pd.DataFrame(results)
-                    result_df.insert(0, "Student", result_df.pop("_name"))
-                    if "_category" in result_df.columns:
-                        result_df.insert(1, "Category", result_df.pop("_category"))
-                    result_df["Recommendation"] = result_df.pop("_recommendation")
-
-                    st.session_state["teacher_df"] = result_df
-                    st.session_state["teacher_raw_df"] = df
-                    st.session_state["teacher_col_map"] = demo_map
-                    st.success(f"✅ Demo analysis complete — {len(result_df)} students!")
-                    st.info("👆 Switch to **Class Analysis** or **Individual Students** tab.")
-                else:
-                    st.error("Demo dataset not found. Please run `python generate_data_and_train.py` first.")
+            st.markdown("### Or Use Our Demo Dataset (800 Pune Students)")
+            if st.button("Load Demo Dataset & Analyse", key="demo_data", use_container_width=True):
+                _load_demo_data()
 
     # ═══════════════════════════════════════════════════════════
     with tab2:
         result_df = st.session_state.get("teacher_df")
         if result_df is None:
-            st.info("📤 Please upload data in the first tab to see class analysis.")
+            st.markdown(f"""
+            <div class="mm-card" style="text-align:center; padding: 40px 20px;">
+                <div style="font-size:3rem; margin-bottom:16px;"></div>
+                <h3 style="color:#A5B4FC; margin-bottom:12px;">Class Dashboard Empty</h3>
+                <p style="color:#94A3B8; font-size:0.9rem; max-width:400px; margin:0 auto 24px;">
+                    Upload your class CSV in the first tab or use our pre-loaded Pune student dataset to see the insights.
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            if st.button("Use Demo Dataset (800 Students)", key="demo_tab2", use_container_width=True):
+                # Trigger the same logic as the main demo button
+                _load_demo_data()
             return
 
-        st.markdown("### 📊 Class-Level Overview")
+        st.markdown("### Class-Level Overview")
 
         n = len(result_df)
         at_risk_n = result_df["at_risk"].sum()
@@ -294,8 +309,8 @@ def show(lang: str = "en"):
         for col, (val, label, color) in zip(
             [m1, m2, m3, m4],
             [
-                (str(n), "Total Students", "#4F46E5"),
-                (str(at_risk_n), "At-Risk Students ⚠️", "#F43F5E"),
+                (str(n), "✧ Total Students", "#4F46E5"),
+                (str(at_risk_n), "At-Risk Students", "#F43F5E"),
                 (str(high_stress_n), "High Stress (>60%)", "#F97316"),
                 (f"{avg_health:.1f}/100", "Avg Overall Health", "#10B981" if avg_health >= 65 else "#F59E0B"),
             ]
@@ -374,7 +389,7 @@ def show(lang: str = "en"):
         st.markdown("<br>", unsafe_allow_html=True)
 
         # At-risk table
-        st.markdown("### 🚨 Priority List — Students Needing Attention")
+        st.markdown("### Priority List — Students Needing Attention")
         at_risk_df = result_df[result_df["at_risk"] == 1].copy()
         if len(at_risk_df) > 0:
             display_cols = ["Student"] + (["Category"] if "Category" in at_risk_df.columns else []) + [
@@ -387,18 +402,18 @@ def show(lang: str = "en"):
                 "social_isolation": "Isolation"
             })
             st.dataframe(show_df, use_container_width=True, height=min(300, 40 + len(show_df)*38))
-            st.caption(f"⚠️ {len(at_risk_df)} students flagged at-risk (anonymous IDs only — no real names stored)")
+            st.caption(f"{len(at_risk_df)} students flagged at-risk (anonymous IDs only — no real names stored)")
         else:
-            st.success("✅ No students flagged at-risk based on uploaded data!")
+            st.success("No students flagged at-risk based on uploaded data!")
 
         st.markdown("<br>", unsafe_allow_html=True)
 
         # Download full analysis
-        st.markdown("### 📥 Export Full Class Report")
+        st.markdown("### Export Full Class Report")
         export_df = result_df.drop(columns=["Recommendation"], errors="ignore")
         csv_bytes = export_df.to_csv(index=False).encode()
         st.download_button(
-            "⬇️ Download Class Analysis CSV",
+            "Download Class Analysis CSV",
             data=csv_bytes,
             file_name="class_psychological_analysis.csv",
             mime="text/csv",
@@ -409,7 +424,7 @@ def show(lang: str = "en"):
         if len(at_risk_df) > 0:
             at_risk_csv = at_risk_df.drop(columns=["Recommendation"], errors="ignore").to_csv(index=False).encode()
             st.download_button(
-                "⬇️ Download At-Risk Students List (CSV)",
+                "Download At-Risk Students List (CSV)",
                 data=at_risk_csv,
                 file_name="at_risk_students.csv",
                 mime="text/csv",
@@ -420,15 +435,26 @@ def show(lang: str = "en"):
     with tab3:
         result_df = st.session_state.get("teacher_df")
         if result_df is None:
-            st.info("📤 Please upload data in the first tab to see individual analysis.")
+            st.markdown(f"""
+            <div class="mm-card" style="text-align:center; padding: 40px 20px;">
+                <div style="font-size:3rem; margin-bottom:16px;"></div>
+                <h3 style="color:#A5B4FC; margin-bottom:12px;">Individual Analysis Empty</h3>
+                <p style="color:#94A3B8; font-size:0.9rem; max-width:400px; margin:0 auto 24px;">
+                    Once you load student data, you can search and view deep-dive profiles for every student here.
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            if st.button("Use Demo Dataset (800 Students)", key="demo_tab3", use_container_width=True):
+                _load_demo_data()
             return
 
-        st.markdown("### 👤 Individual Student Deep Dive")
+        st.markdown("### Individual Student Deep Dive")
         st.markdown("<div style='color:#64748B;font-size:0.82rem;margin-bottom:12px;'>Search or browse individual students to see their full profile and personalised recommendations.</div>", unsafe_allow_html=True)
 
         col_search, col_sort = st.columns([2, 1])
         with col_search:
-            search = st.text_input("🔍 Search student name / ID", key="student_search", placeholder="Type name or roll number...")
+            search = st.text_input("Search student name / ID", key="student_search", placeholder="Type name or roll number...")
         with col_sort:
             sort_by = st.selectbox("Sort by", ["overall_health ↑ (needs help first)", "stress_pct ↓", "motivation_score ↑"],
                                    key="sort_students")
@@ -459,7 +485,7 @@ def show(lang: str = "en"):
             at_risk = row["at_risk"]
             health_color = "#10B981" if health >= 65 else "#F59E0B" if health >= 45 else "#F43F5E"
             stress_color = "#10B981" if stress < 35 else "#F59E0B" if stress < 60 else "#F43F5E"
-            risk_badge = "🔴 At-Risk" if at_risk else "🟢 OK"
+            risk_badge = "At-Risk" if at_risk else "OK"
 
             with st.expander(f"**{row['Student']}** — Health: {health:.0f}/100 | Stress: {stress:.0f}% | {risk_badge}"):
                 cols = st.columns([1, 1, 1, 1, 2])
@@ -495,14 +521,14 @@ def show(lang: str = "en"):
         st.markdown("<br>", unsafe_allow_html=True)
 
         # Full table export
-        st.markdown("### 📥 Export Full Report with Recommendations")
+        st.markdown("### Export Full Report with Recommendations")
         full_csv = result_df.to_csv(index=False).encode()
         st.download_button(
-            "⬇️ Download Full Individual Report CSV",
+            "Download Full Individual Report CSV",
             data=full_csv,
             file_name="individual_student_recommendations.csv",
             mime="text/csv",
             use_container_width=True,
         )
 
-        st.info("🔒 Reminder: No data is uploaded to any server. All analysis is done locally in your browser session.")
+        st.info("Reminder: No data is uploaded to any server. All analysis is done locally in your browser session.")

@@ -21,7 +21,7 @@ def show(lang: str = "en"):
     st.markdown(f"""
     <div style="margin-bottom:28px;">
         <div class="mm-section-title" style="font-size:1.4rem; margin-bottom:6px;">
-            🌍 {t("global_title", lang)}
+            ◒ {t("global_title", lang)}
         </div>
         <div style="color:#64748B; font-size:0.92rem; line-height:1.6;">
             {t('global_sub', lang)}
@@ -32,7 +32,7 @@ def show(lang: str = "en"):
     # ── Choropleth ─────────────────────────────────────────────
     st.markdown("""
     <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
-        <span style="font-size:1.3rem;">🗺️</span>
+        <span style="font-size:1.3rem;">⛕</span>
         <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.05rem;
                      color:#E2E8F0;">Online Learning Adoption by Country (%)</span>
     </div>
@@ -77,7 +77,7 @@ def show(lang: str = "en"):
     with col1:
         st.markdown("""
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
-            <span style="font-size:1.1rem;">📊</span>
+            <span style="font-size:1.1rem;"></span>
             <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:0.95rem;
                          color:#E2E8F0;">India vs Global: Online Learning Preference</span>
         </div>
@@ -115,7 +115,7 @@ def show(lang: str = "en"):
     with col2:
         st.markdown("""
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
-            <span style="font-size:1.1rem;">🥧</span>
+            <span style="font-size:1.1rem;"></span>
             <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:0.95rem;
                          color:#E2E8F0;">India 2024: Learning Mode Distribution</span>
         </div>
@@ -146,7 +146,7 @@ def show(lang: str = "en"):
     with col3:
         st.markdown("""
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
-            <span style="font-size:1.1rem;">📈</span>
+            <span style="font-size:1.1rem;"></span>
             <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:0.95rem;
                          color:#E2E8F0;">COVID Impact on Learning Mode Shift (India)</span>
         </div>
@@ -194,7 +194,7 @@ def show(lang: str = "en"):
     with col4:
         st.markdown("""
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
-            <span style="font-size:1.1rem;">📡</span>
+            <span style="font-size:1.1rem;"></span>
             <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:0.95rem;
                          color:#E2E8F0;">Student Satisfaction Rate (Maharashtra, 2024)</span>
         </div>
@@ -240,7 +240,7 @@ def show(lang: str = "en"):
     # ── Hybrid Learning Deep Dive ─────────────────────────────
     st.markdown("""
     <div class="mm-section-title" style="font-size:1.25rem;">
-        🔀 The Rise of Hybrid Learning
+        The Rise of Hybrid Learning
     </div>
     """, unsafe_allow_html=True)
 
@@ -256,7 +256,7 @@ def show(lang: str = "en"):
         <div style="padding:14px 18px;
                     background:rgba(245,158,11,0.06); border-radius:10px;
                     border:1px solid rgba(245,158,11,0.15); font-size:0.9rem; color:#FCD34D;">
-        📊 <strong>67% of Pune engineering students</strong> prefer a hybrid approach post-COVID —
+        <strong>67% of Pune engineering students</strong> prefer a hybrid approach post-COVID —
         citing better work-life-study balance and reduced commute stress as key reasons.
         </div>
     </div>
@@ -264,13 +264,13 @@ def show(lang: str = "en"):
 
     arch_cols = st.columns(3)
     archetypes = [
-        ("🏆", "Overloaded Achievers",
+        ("", "Overloaded Achievers",
          "Benefit from hybrid: use online for flexibility, offline for accountability",
          "#F59E0B", "rgba(245,158,11,0.06)"),
-        ("💻", "Digital Natives",
+        ("", "Digital Natives",
          "Thrive online but need occasional offline anchor for collaboration",
          "#8B5CF6", "rgba(139,92,246,0.06)"),
-        ("🤝", "Social Learners",
+        ("", "Social Learners",
          "Need offline interaction but benefit from online resources for revision",
          "#10B981", "rgba(16,185,129,0.06)"),
     ]
@@ -293,9 +293,9 @@ def show(lang: str = "en"):
     col_btn = st.columns([1, 2, 1])
     with col_btn[1]:
         _cta_g = {
-            "en": "📝 Take the Assessment Now →",
-            "mr": "📝 आता मूल्यांकन करा →",
-            "hi": "📝 अभी मूल्यांकन करें →"
+            "en": "Take the Assessment Now ",
+            "mr": "आता मूल्यांकन करा ",
+            "hi": "अभी मूल्यांकन करें "
         }
         if st.button(_cta_g.get(lang, _cta_g["en"]), key="global_cta", use_container_width=True):
             st.session_state.nav_page = "Assessment"

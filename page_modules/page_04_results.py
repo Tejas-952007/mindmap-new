@@ -56,10 +56,10 @@ def show(lang: str = "en"):
 
     name = ans.get("name", "Student")
     lm = recs.get("learning_mode", "Hybrid")
-    lm_icon = recs.get("learning_mode_icon", "🔀")
+    lm_icon = recs.get("learning_mode_icon", "✥")
     lm_conf = preds.get("learning_mode_confidence", 72)
     arch_name = recs.get("archetype_name", "The Balanced Learner")
-    arch_emoji = recs.get("archetype_emoji", "⚖️")
+    arch_emoji = recs.get("archetype_emoji", "")
     arch_color = recs.get("archetype_color", "#06B6D4")
     stress_level = recs.get("stress_level", "Medium")
     stress_index = scores.get("stress_index", 0.5)
@@ -70,7 +70,7 @@ def show(lang: str = "en"):
     overall_color = "#10B981" if overall >= 70 else "#F59E0B" if overall >= 45 else "#F43F5E"
     st.markdown(f"""
     <div class="mm-hero" style="padding:32px 28px; margin-bottom:28px;">
-        <div style="font-size:2.5rem; margin-bottom:12px;">🎯</div>
+        <div style="font-size:2.5rem; margin-bottom:12px;"></div>
         <h2 style="font-family:'Space Grotesk',sans-serif; font-size:1.8rem;
                    background:linear-gradient(135deg,#A5B4FC,#818CF8,#C4B5FD);
                    -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0 0 8px;">
@@ -81,7 +81,7 @@ def show(lang: str = "en"):
         </p>
         <div style="margin-top:16px;">
             <span class="mm-stat" style="color:{overall_color}; border-color:{overall_color}40;">
-                💚 {t('overall_health', lang)}: {overall}/100
+                {t('overall_health', lang)}: {overall}/100
             </span>
         </div>
     </div>
@@ -136,7 +136,7 @@ def show(lang: str = "en"):
     st.markdown("<br>", unsafe_allow_html=True)
 
     # ── Gauges ────────────────────────────────────────────────
-    st.markdown(f'<div class="mm-section-title">📊 {t("psych_dashboard", lang)}</div>',
+    st.markdown(f'<div class="mm-section-title">{t("psych_dashboard", lang)}</div>',
                 unsafe_allow_html=True)
 
     g1, g2, g3, g4 = st.columns(4)
@@ -162,24 +162,24 @@ def show(lang: str = "en"):
     # ── Strengths & Areas ─────────────────────────────────────
     col_str, col_imp = st.columns(2)
     with col_str:
-        st.markdown(f'<div class="mm-section-title">💪 {t("your_strengths", lang)}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="mm-section-title">{t("your_strengths", lang)}</div>', unsafe_allow_html=True)
         strengths = recs.get("strengths", ["Dedicated", "Curious", "Resilient"])
-        chips = " ".join(f'<span class="strength-chip">✅ {s}</span>' for s in strengths)
+        chips = " ".join(f'<span class="strength-chip">{s}</span>' for s in strengths)
         st.markdown(f"<div style='margin-bottom:12px;'>{chips}</div>", unsafe_allow_html=True)
 
     with col_imp:
-        st.markdown(f'<div class="mm-section-title">🌱 {t("areas_improve", lang)}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="mm-section-title">{t("areas_improve", lang)}</div>', unsafe_allow_html=True)
         areas = recs.get("areas_to_improve", ["Consistency", "Work-life balance"])
-        chips2 = " ".join(f'<span class="improve-chip">🎯 {a}</span>' for a in areas)
+        chips2 = " ".join(f'<span class="improve-chip">{a}</span>' for a in areas)
         st.markdown(f"<div style='margin-bottom:12px;'>{chips2}</div>", unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
     # ── Recommendation Cards ──────────────────────────────────
-    st.markdown('<div class="mm-section-title">🎁 Personalised Recommendations</div>',
+    st.markdown('<div class="mm-section-title">Personalised Recommendations</div>',
                 unsafe_allow_html=True)
 
-    with st.expander(f"📅 {t('daily_routine', lang)}", expanded=True):
+    with st.expander(f"{t('daily_routine', lang)}", expanded=True):
         routine = recs.get("daily_routine", "No routine data available")
         routine_steps = [s.strip() for s in routine.split("|") if s.strip()]
         for step in routine_steps:
@@ -195,43 +195,43 @@ def show(lang: str = "en"):
             </div>
             """, unsafe_allow_html=True)
 
-    with st.expander("🧘 Stress Relief Activities"):
+    with st.expander("Stress Relief Activities"):
         cols_s = st.columns(3)
         for i, tip in enumerate(recs.get("stress_tips", [])):
             with cols_s[i % 3]:
                 st.markdown(f"""
                 <div class="mm-card" style="text-align:center; min-height:100px;">
                     <div style="font-size:1.5rem; margin-bottom:8px;">
-                        {"🌿" if i==0 else "💪" if i==1 else "📓"}
+                        {"" if i==0 else "" if i==1 else ""}
                     </div>
                     <div style="font-size:0.85rem; color:#CBD5E1; line-height:1.5;">{tip}</div>
                 </div>
                 """, unsafe_allow_html=True)
 
-    with st.expander("📚 Book Recommendations"):
+    with st.expander("Book Recommendations"):
         for book in recs.get("books", []):
             st.markdown(f"""
             <div style="display:flex; gap:12px; align-items:center; padding:10px 0;
                         border-bottom:1px solid rgba(255,255,255,0.05);">
-                <div style="font-size:1.5rem;">📖</div>
+                <div style="font-size:1.5rem;"></div>
                 <div style="color:#CBD5E1; font-size:0.93rem;">{book}</div>
             </div>
             """, unsafe_allow_html=True)
 
-    with st.expander("🎮 Games & Puzzles for Focus"):
+    with st.expander("◮ Games & Puzzles for Focus"):
         for game in recs.get("games", []):
-            st.markdown(f"<div style='padding:6px 0;color:#CBD5E1;'>🕹️ {game}</div>",
+            st.markdown(f"<div style='padding:6px 0;color:#CBD5E1;'>◮ {game}</div>",
                         unsafe_allow_html=True)
 
-    with st.expander("💻 EdTech Platform Suggestions"):
+    with st.expander("EdTech Platform Suggestions"):
         for et in recs.get("edtech", []):
-            st.markdown(f"<div style='padding:6px 0;color:#CBD5E1;'>🔗 {et}</div>",
+            st.markdown(f"<div style='padding:6px 0;color:#CBD5E1;'>{et}</div>",
                         unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
     # ── Study strategy ────────────────────────────────────────
-    st.markdown('<div class="mm-section-title">🎓 Personalised Study Strategy</div>',
+    st.markdown('<div class="mm-section-title">Personalised Study Strategy</div>',
                 unsafe_allow_html=True)
     for tip in recs.get("study_strategy", []):
         st.markdown(f"""
@@ -244,7 +244,7 @@ def show(lang: str = "en"):
     st.markdown("<br>", unsafe_allow_html=True)
 
     # ── 90-day roadmap ────────────────────────────────────────
-    st.markdown('<div class="mm-section-title">🗺️ Your 30/60/90 Day Roadmap</div>',
+    st.markdown('<div class="mm-section-title">⛕ Your 30/60/90 Day Roadmap</div>',
                 unsafe_allow_html=True)
     roadmap = recs.get("roadmap", {})
     cols_rm = st.columns(3)
@@ -258,7 +258,7 @@ def show(lang: str = "en"):
             st.markdown(f"""
             <div class="mm-card" style="border-color:{color}40;">
                 <div style="font-weight:700; color:{color}; margin-bottom:12px; font-size:0.92rem;">
-                    📌 {title}
+                    {title}
                 </div>
                 {"".join(f'<div style="color:#CBD5E1;font-size:0.85rem;padding:5px 0;line-height:1.4;border-bottom:1px solid rgba(255,255,255,0.05);">• {item}</div>' for item in items)}
             </div>
@@ -268,17 +268,17 @@ def show(lang: str = "en"):
 
     btn_c = st.columns([1, 1, 1])
     with btn_c[0]:
-        _r2r = {"en": "📄 Full Psychological Report", "mr": "📄 संपूर्ण अहवाल", "hi": "📄 पूरी रिपोर्ट"}
+        _r2r = {"en": "Full Psychological Report", "mr": "संपूर्ण अहवाल", "hi": "पूरी रिपोर्ट"}
         if st.button(_r2r.get(lang, _r2r["en"]), use_container_width=True, key="res_to_report"):
             st.session_state.nav_page = "Report"
             st.rerun()
     with btn_c[1]:
-        _r2p = {"en": "👨‍👩‍👧 Parent Guide", "mr": "👨‍👩‍👧 पालक मार्गदर्शन", "hi": "👨‍👩‍👧 अभिभावक गाइड"}
+        _r2p = {"en": "Parent Guide", "mr": "पालक मार्गदर्शन", "hi": "अभिभावक गाइड"}
         if st.button(_r2p.get(lang, _r2p["en"]), use_container_width=True, key="res_to_parent"):
             st.session_state.nav_page = "Parent"
             st.rerun()
     with btn_c[2]:
-        _retake = {"en": "🔄 Retake Assessment", "mr": "🔄 पुन्हा मूल्यांकन करा", "hi": "🔄 मूल्यांकन पुनर्करें"}
+        _retake = {"en": "⟴ Retake Assessment", "mr": "⟴ पुन्हा मूल्यांकन करा", "hi": "⟴ मूल्यांकन पुनर्करें"}
         if st.button(_retake.get(lang, _retake["en"]), use_container_width=True, key="res_retake"):
             st.session_state.submitted = False
             st.session_state.nav_page = "Assessment"

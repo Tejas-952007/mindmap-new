@@ -16,7 +16,7 @@ def show(lang: str = "en"):
 
     st.markdown(f"""
     <div class="mm-hero" style="padding:28px; margin-bottom:24px;">
-        <div style="font-size:2rem;">📄</div>
+        <div style="font-size:2rem;"></div>
         <h2 style="font-family:'Space Grotesk',sans-serif;color:#A5B4FC;margin:10px 0 4px;">
             {t('report_title', lang)}
         </h2>
@@ -32,7 +32,7 @@ def show(lang: str = "en"):
     overall_color = "#10B981" if overall >= 70 else "#F59E0B" if overall >= 45 else "#F43F5E"
     stress_pct = round(scores.get("stress_index", 0.5) * 100, 1)
 
-    with st.expander("📋 1. Executive Summary", expanded=True):
+    with st.expander("1. Executive Summary", expanded=True):
         c1, c2, c3, c4 = st.columns(4)
         metrics = [
             ("Overall Health", f"{overall}/100", overall_color),
@@ -51,14 +51,14 @@ def show(lang: str = "en"):
                 """, unsafe_allow_html=True)
 
     # Learning mode assessment
-    with st.expander("🌐 2. Learning Mode Assessment"):
+    with st.expander("2. Learning Mode Assessment"):
         lm = recs.get("learning_mode", "Hybrid")
         lm_colors = {"Online": "#4F46E5", "Offline": "#10B981", "Hybrid": "#F59E0B"}
         lm_c = lm_colors.get(lm, "#4F46E5")
         st.markdown(f"""
         <div style="margin:12px 0;">
             <span class="result-badge" style="background:rgba(79,70,229,0.1);border-color:{lm_c}60;">
-                {recs.get('learning_mode_icon','🔀')} Recommended: <strong style="color:{lm_c};">{lm} Learning</strong>
+                {recs.get('learning_mode_icon','✥')} Recommended: <strong style="color:{lm_c};">{lm} Learning</strong>
                 &nbsp;(AI Confidence: {preds.get('learning_mode_confidence',72):.0f}%)
             </span>
         </div>
@@ -66,29 +66,29 @@ def show(lang: str = "en"):
         st.markdown(f"**Explanation:** {recs.get('learning_mode_desc', '')}")
         st.markdown("**Quick Tips for Your Mode:**")
         for tip in recs.get("learning_mode_tips", []):
-            st.markdown(f"  • {tip}")
+            st.markdown(f"  {tip}")
 
     # Stress & anxiety analysis
-    with st.expander("🧠 3. Stress & Anxiety Analysis"):
+    with st.expander("3. Stress & Anxiety Analysis"):
         st.markdown(f"""
         | Metric | Score | Interpretation |
         |--------|-------|----------------|
-        | Stress Index | {stress_pct}% | {'🔴 High — needs attention' if stress_pct > 60 else '🟡 Moderate — manageable' if stress_pct > 35 else '🟢 Low — great balance'} |
-        | Anxiety Level | {scores.get('anxiety_level',50):.0f}/100 | {'🔴 Elevated anxiety' if scores.get('anxiety_level',50) > 65 else '🟡 Some anxiety present' if scores.get('anxiety_level',50) > 40 else '🟢 Calm baseline'} |
-        | Sleep Hours/Night | {ans.get('sleep_hours',7)} hrs | {'🔴 Under-sleeping — critical' if ans.get('sleep_hours',7) < 5 else '🟡 Slightly below ideal' if ans.get('sleep_hours',7) < 7 else '🟢 Healthy sleep pattern'} |
+        | Stress Index | {stress_pct}% | {'High — needs attention' if stress_pct > 60 else 'Moderate — manageable' if stress_pct > 35 else 'Low — great balance'} |
+        | Anxiety Level | {scores.get('anxiety_level',50):.0f}/100 | {'Elevated anxiety' if scores.get('anxiety_level',50) > 65 else 'Some anxiety present' if scores.get('anxiety_level',50) > 40 else 'Calm baseline'} |
+        | Sleep Hours/Night | {ans.get('sleep_hours',7)} hrs | {'Under-sleeping — critical' if ans.get('sleep_hours',7) < 5 else 'Slightly below ideal' if ans.get('sleep_hours',7) < 7 else 'Healthy sleep pattern'} |
         | Racing Mind at Night | {ans.get('sleep_racing','Sometimes')} | Sleep quality indicator |
-        | Exam Day Feeling | {'Blank & scattered ⚠️' if ans.get('exam_blank',0) else 'Sharp & ready ✅'} | Exam anxiety indicator |
+        | Exam Day Feeling | {'Blank & scattered ' if ans.get('exam_blank',0) else 'Sharp & ready '} | Exam anxiety indicator |
         """)
         sleep_tip = ""
         if ans.get("sleep_hours", 7) < 6:
-            sleep_tip = "⚠️ **Priority:** Your sleep is below 6 hours — this is a key driver of stress and poor memory consolidation. Set a hard bedtime of 10:30 PM for the next 30 days."
+            sleep_tip = "**Priority:** Your sleep is below 6 hours — this is a key driver of stress and poor memory consolidation. Set a hard bedtime of 10:30 PM for the next 30 days."
         elif ans.get("sleep_hours", 7) >= 8:
-            sleep_tip = "✅ **Great sleep pattern!** Maintain your sleep schedule as it's one of your strongest assets."
+            sleep_tip = "**Great sleep pattern!** Maintain your sleep schedule as it's one of your strongest assets."
         if sleep_tip:
             st.markdown(sleep_tip)
 
     # Motivation & self-efficacy
-    with st.expander("💡 4. Motivation & Self-Efficacy Profile"):
+    with st.expander("4. Motivation & Self-Efficacy Profile"):
         mot = scores.get("motivation_score", 50)
         mot_type = "Intrinsic" if "curiosity" in str(ans.get("motivators", [])).lower() else "Extrinsic"
         st.markdown(f"""
@@ -99,9 +99,9 @@ def show(lang: str = "en"):
         motivators = ans.get("motivators", [])
         if motivators:
             for m in motivators:
-                st.markdown(f"  • {m}")
+                st.markdown(f"  {m}")
         else:
-            st.markdown("  • No strong motivators selected — consider goal-setting workshops")
+            st.markdown("  No strong motivators selected — consider goal-setting workshops")
 
         st.markdown(f"""
         **Confidence Level:** {ans.get('confidence', 3)}/5 &nbsp;·&nbsp;
@@ -109,16 +109,16 @@ def show(lang: str = "en"):
 
         **Self-Efficacy Assessment:**
         {
-            "🌱 Your self-confidence is developing. Remember: confidence is built through action, not waiting for it. Start with tiny wins and celebrate each one."
+            "Your self-confidence is developing. Remember: confidence is built through action, not waiting for it. Start with tiny wins and celebrate each one."
             if ans.get('confidence', 3) <= 2 else
-            "🙂 You have a moderate level of confidence. Focus on learning from mistakes rather than avoiding them — that's where growth happens."
+            "You have a moderate level of confidence. Focus on learning from mistakes rather than avoiding them — that's where growth happens."
             if ans.get('confidence', 3) == 3 else
-            "💪 Strong self-efficacy! You believe in your abilities. Channel this into consistent daily effort and you'll be unstoppable."
+            "Strong self-efficacy! You believe in your abilities. Channel this into consistent daily effort and you'll be unstoppable."
         }
         """)
 
     # Social & environmental factors
-    with st.expander("🤝 5. Social & Environmental Factors"):
+    with st.expander("5. Social & Environmental Factors"):
         soc_iso = scores.get("social_isolation", 5)
         soc_color = "#F43F5E" if soc_iso > 7 else "#F59E0B" if soc_iso > 4 else "#10B981"
         st.markdown(f"""
@@ -132,12 +132,12 @@ def show(lang: str = "en"):
         """)
 
     # Academic risk assessment
-    with st.expander("⚡ 6. Academic Risk Assessment"):
+    with st.expander("6. Academic Risk Assessment"):
         at_risk = preds.get("at_risk_flag", 0)
         if at_risk:
             st.markdown("""
             <div class="risk-alert">
-            ⚠️ <strong>Early Warning Detected</strong><br><br>
+            <strong>Early Warning Detected</strong><br><br>
             Certain patterns in your academic and psychological profile suggest you may benefit from
             proactive support. This is NOT a judgment — it's an opportunity to get ahead of challenges
             before they become bigger problems.<br><br>
@@ -146,20 +146,20 @@ def show(lang: str = "en"):
             </div>
             """, unsafe_allow_html=True)
         else:
-            st.success("✅ **Low Academic Risk** — Your current academic trajectory looks stable.")
+            st.success("**Low Academic Risk** — Your current academic trajectory looks stable.")
 
         st.markdown(f"""
         **SGPA:** {ans.get('sgpa', 7.0):.1f}/10 &nbsp;·&nbsp;
-        **ATKT Status:** {'⚠️ Yes — backlog present' if ans.get('atkt',0) else '✅ No backlog'} &nbsp;·&nbsp;
+        **ATKT Status:** {'Yes — backlog present' if ans.get('atkt',0) else 'No backlog'} &nbsp;·&nbsp;
         **Daily Study Hours:** {ans.get('study_hours', 4)} hrs
         """)
 
     # Student archetype
-    with st.expander(f"{recs.get('archetype_emoji','🎭')} 7. Student Archetype Profile"):
+    with st.expander(f"{recs.get('archetype_emoji','')} 7. Student Archetype Profile"):
         arch_color = recs.get("archetype_color", "#06B6D4")
         st.markdown(f"""
         <div class="mm-card" style="border-color:{arch_color}60;margin-bottom:16px;">
-            <div style="font-size:2rem;">{recs.get('archetype_emoji','🎭')}</div>
+            <div style="font-size:2rem;">{recs.get('archetype_emoji','')}</div>
             <div style="font-size:1.2rem;font-weight:700;color:{arch_color};margin:8px 0;">
                 {recs.get('archetype_name','Balanced Learner')}
             </div>
@@ -168,7 +168,7 @@ def show(lang: str = "en"):
         """, unsafe_allow_html=True)
 
     # 30/60/90 action plan
-    with st.expander("🗺️ 8. Personalised 30/60/90 Day Action Plan"):
+    with st.expander("⛕ 8. Personalised 30/60/90 Day Action Plan"):
         roadmap = recs.get("roadmap", {})
         for phase, label, color in [
             ("30_days", "First 30 Days – Build the Foundation", "#4F46E5"),
@@ -177,12 +177,12 @@ def show(lang: str = "en"):
         ]:
             st.markdown(f"**{label}**")
             for item in roadmap.get(phase, []):
-                st.markdown(f"  ✅ {item}")
+                st.markdown(f"  {item}")
             st.markdown("")
 
     # Professional referral note
     if preds.get("at_risk_flag", 0):
-        with st.expander("🏥 9. Professional Referral Note (Counsellor Section)"):
+        with st.expander("9. Professional Referral Note (Counsellor Section)"):
             st.markdown(f"""
             **REFERRAL NOTE – For Counsellor/Psychiatrist Use**
 
@@ -204,7 +204,7 @@ def show(lang: str = "en"):
     st.markdown("<br>", unsafe_allow_html=True)
 
     # ── Download Section ──────────────────────────────────────
-    st.markdown('<div class="mm-section-title">📥 Download Your Report</div>', unsafe_allow_html=True)
+    st.markdown('<div class="mm-section-title">Download Your Report</div>', unsafe_allow_html=True)
 
     # ── Build Student Report Text (inline – no external import) ──
     _lm = recs.get("learning_mode", "Hybrid")
@@ -325,7 +325,7 @@ WHAT NOT TO SAY:
 
 WARNING SIGNS TO WATCH FOR
 ------------------------------------------------------
-{chr(10).join("  ! " + w for w in _warnings)}
+{chr(10).join("  " + w for w in _warnings)}
 
 WHEN TO SEEK PROFESSIONAL HELP
 ------------------------------------------------------
@@ -344,14 +344,14 @@ Contact:
 
     with col_dl1:
         st.markdown("""<div class="mm-card" style="text-align:center;border-color:rgba(79,70,229,0.3);">
-            <div style="font-size:1.8rem;margin-bottom:6px;">📄</div>
+            <div style="font-size:1.8rem;margin-bottom:6px;"></div>
             <div style="font-weight:700;color:#A5B4FC;font-size:0.95rem;">Student Report</div>
             <div style="font-size:0.78rem;color:#64748B;margin-top:4px;">Full psychological assessment</div>
         </div>""", unsafe_allow_html=True)
 
         # Text download (always works)
         st.download_button(
-            "⬇️ Download Student Report",
+            "Download Student Report",
             data=student_report_text,
             file_name=f"{name.replace(' ','_')}_mindmap_report.txt",
             mime="text/plain",
@@ -377,7 +377,7 @@ Contact:
                 import os
                 os.remove(pdf_path) # Clean up temp file
                 st.download_button(
-                    "📄 Download as PDF",
+                    "Download as PDF",
                     data=pdf_bytes,
                     file_name=f"{name.replace(' ','_')}_mindmap_report.pdf",
                     mime="application/pdf",
@@ -389,14 +389,14 @@ Contact:
 
     with col_dl2:
         st.markdown("""<div class="mm-card" style="text-align:center;border-color:rgba(16,185,129,0.3);">
-            <div style="font-size:1.8rem;margin-bottom:6px;">👨‍👩‍👧</div>
+            <div style="font-size:1.8rem;margin-bottom:6px;"></div>
             <div style="font-weight:700;color:#10B981;font-size:0.95rem;">Parent Guide</div>
             <div style="font-size:0.78rem;color:#64748B;margin-top:4px;">Guidance for parents</div>
         </div>""", unsafe_allow_html=True)
 
         # Text download (always works)
         st.download_button(
-            "⬇️ Download Parent Guide",
+            "Download Parent Guide",
             data=parent_report_text,
             file_name=f"{name.replace(' ','_')}_parent_guide.txt",
             mime="text/plain",
@@ -415,7 +415,7 @@ Contact:
                 import os
                 os.remove(pdf_path) # Clean up temp file
                 st.download_button(
-                    "📄 Download as PDF",
+                    "Download as PDF",
                     data=pdf_bytes,
                     file_name=f"{name.replace(' ','_')}_parent_guide.pdf",
                     mime="application/pdf",

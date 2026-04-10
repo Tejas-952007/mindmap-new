@@ -6,9 +6,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from utils.translations import t
 
 SECTION_NAMES = {
-    "en": ["👤 About You", "📚 Study Habits", "🌙 Daily Life", "🎮 Activities", "🚀 Future & Submit"],
-    "mr": ["👤 तुमच्याबद्दल", "📚 अभ्यासाच्या सवयी", "🌙 दैनंदिन जीवन", "🎮 उपक्रम", "🚀 भविष्य आणि सबमिट"],
-    "hi": ["👤 आपके बारे में", "📚 अध्ययन की आदतें", "🌙 दैनिक जीवन", "🎮 गतिविधियाँ", "🚀 भविष्य और सबमिट"],
+    "en": ["About You", "Study Habits", "☾ Daily Life", "◮ Activities", "Future & Submit"],
+    "mr": ["तुमच्याबद्दल", "अभ्यासाच्या सवयी", "☾ दैनंदिन जीवन", "◮ उपक्रम", "भविष्य आणि सबमिट"],
+    "hi": ["आपके बारे में", "अध्ययन की आदतें", "☾ दैनिक जीवन", "◮ गतिविधियाँ", "भविष्य और सबमिट"],
 }
 
 
@@ -40,7 +40,7 @@ def show(lang: str = "en"):
     step_parts = []
     for i, sname in enumerate(sec_names):
         if i < sec:
-            color, bg, border, icon = "#10B981", "rgba(16,185,129,0.15)", "rgba(16,185,129,0.4)", "✅"
+            color, bg, border, icon = "#10B981", "rgba(16,185,129,0.15)", "rgba(16,185,129,0.4)", ""
         elif i == sec:
             color, bg, border = "#A5B4FC", "rgba(79,70,229,0.15)", "rgba(99,102,241,0.5)"
             icon = f"<strong>{i+1}</strong>"
@@ -69,6 +69,22 @@ def show(lang: str = "en"):
     # ── Section 0: About You ──────────────────────────────────
     if sec == 0:
         st.markdown(f"#### {t('about_you_header', lang)}")
+        
+        # Magic Fill for Demo
+        st.markdown("""
+        <div style="background:rgba(129,140,248,0.1); border:1px dashed rgba(129,140,248,0.3); 
+                    border-radius:12px; padding:16px; margin-bottom:24px; text-align:center;">
+            <p style="color:#A5B4FC; font-size:0.88rem; margin-bottom:12px;">
+                Short on time? Use the magic fill to see how the analysis works instantly.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        if st.button("Magic Fill & Proceed (Demo Mode)", use_container_width=True):
+            _magic_fill()
+            st.session_state.current_section = 1
+            st.rerun()
+
         st.markdown("<br>", unsafe_allow_html=True)
 
         c1, c2 = st.columns(2)
@@ -180,29 +196,26 @@ def show(lang: str = "en"):
                                         value=int(st.session_state.answers.get("friends_count", 5)),
                                         step=1, key="q_friends")
 
-        st.markdown("**8. When you explain a topic to a friend, how comfortable do you feel?**")
-        conf_emojis = ["😰 Very nervous", "😟 A bit unsure", "😐 Neutral", "🙂 Comfortable", "😄 Very confident"]
-        confidence = st.select_slider("Confidence level", options=conf_emojis,
-                                      value=st.session_state.answers.get("confidence_label",
-                                                                          conf_emojis[2]),
-                                      key="q_conf", label_visibility="collapsed")
+        st.markdown(f"**8. {t('q_confidence', lang)}**")
+        conf_emojis = ["Nervous", "Unsure", "Neutral", "Comfortable", "Confident"]
+        confidence = st.radio("Confidence level", options=conf_emojis,
+                                      index=st.session_state.answers.get("confidence_idx", 2),
+                                      key="q_conf", horizontal=True, label_visibility="collapsed")
         conf_val = conf_emojis.index(confidence) + 1
 
         c9, c10 = st.columns(2)
         with c9:
             note_style = st.radio("9. Do you prefer making your own notes or reading readymade notes?",
-                                  ["Making my own notes", "Readymade/printed notes", "Both equally"],
-                                  index=["Making my own notes","Readymade/printed notes","Both equally"].index(
-                                      st.session_state.answers.get("note_style","Both equally")),
+                                  ["My own notes", "Ready notes", "Both"],
+                                  index=1 if st.session_state.answers.get("note_style") == "Readymade/printed notes" else 0,
                                   key="q_note_style")
         with c10:
-            st.markdown("**9b. When you hear a lecture, how engaged do you feel?**")
-            engage_emojis = ["😴 Very distracted", "😑 Mostly distracted", "😐 Sometimes focused",
-                             "🙂 Usually engaged", "🤩 Fully engaged"]
-            engagement = st.select_slider("Engagement level", options=engage_emojis,
-                                          value=st.session_state.answers.get("engagement_label",
-                                                                              engage_emojis[2]),
-                                          key="q_engage", label_visibility="collapsed")
+            st.markdown(f"**9b. {t('q_engage', lang)}**")
+            engage_emojis = ["Distracted", "Mostly Distracted", "Sometimes",
+                             "Usually Engaged", "Fully Engaged"]
+            engagement = st.radio("Engagement level", options=engage_emojis,
+                                          index=st.session_state.answers.get("engagement_idx", 2),
+                                          key="q_engage", horizontal=True, label_visibility="collapsed")
             engage_val = engage_emojis.index(engagement) + 1
 
         st.markdown("**10. What makes you sit and study even when you don't feel like it?**")
@@ -253,9 +266,9 @@ def show(lang: str = "en"):
                 st.session_state.answers["atkt"] = 1 if atkt == "Yes" else 0
                 st.session_state.answers["friends_count"] = int(friends_count)
                 st.session_state.answers["confidence"] = conf_val
-                st.session_state.answers["confidence_label"] = confidence
+                st.session_state.answers["confidence_idx"] = conf_emojis.index(confidence)
                 st.session_state.answers["engagement"] = engage_val
-                st.session_state.answers["engagement_label"] = engagement
+                st.session_state.answers["engagement_idx"] = engage_emojis.index(engagement)
                 st.session_state.answers["note_style"] = note_style
                 st.session_state.answers["motivators"] = motivators
                 st.session_state.answers["goal_setting_freq"] = goal_freq
@@ -267,7 +280,7 @@ def show(lang: str = "en"):
     elif sec == 2:
         st.markdown(f"#### {t('daily_header', lang)}")
         st.markdown("""<div style="color:#64748B;font-size:0.83rem;margin-bottom:16px;">
-        💡 These questions help us understand your energy levels and daily patterns.</div>""",
+        ✧ These questions help us understand your energy levels and daily patterns.</div>""",
         unsafe_allow_html=True)
 
         sleep_hours = st.slider("29. On average, how many hours of sleep do you get per night?",
@@ -278,26 +291,26 @@ def show(lang: str = "en"):
                                 0, 12, st.session_state.answers.get("phone_hours", 3),
                                 format="%d hrs", key="q_phone")
 
-        st.markdown("**11. How often do you have difficulty falling asleep because your mind is too active?**")
+        st.markdown(f"**11. {t('q_sleep_race', lang)}**")
         sleep_race_opts = ["Never", "Sometimes", "Often", "Always"]
-        sleep_race_emojis = ["😴 Never", "🤔 Sometimes", "😟 Often", "😰 Always"]
-        sleep_race = st.select_slider("Sleep difficulty",
+        sleep_race_emojis = ["Never", "Sometimes", "Often", "Always"]
+        sleep_race = st.radio("Sleep difficulty",
                                       options=sleep_race_emojis,
-                                      value=st.session_state.answers.get("sleep_racing_label","🤔 Sometimes"),
-                                      key="q_sleep_race", label_visibility="collapsed")
+                                      index=st.session_state.answers.get("sleep_racing_idx", 1),
+                                      key="q_sleep_race", horizontal=True, label_visibility="collapsed")
         sleep_race_val = sleep_race_emojis.index(sleep_race)
         sleep_race_text = sleep_race_opts[sleep_race_val]
 
         c13, c14 = st.columns(2)
         with c13:
             exam_feel = st.radio("11b. On exam days, you usually feel...",
-                                 ["🧠 Sharp and ready", "😶 Blank and scattered"],
+                                 ["Sharp and ready", "Blank and scattered"],
                                  index=st.session_state.answers.get("exam_blank", 0),
                                  key="q_exam_feel")
         with c14:
             friday_opts = ["Energised", "Relieved", "Neutral", "Tired but okay", "Exhausted and drained"]
-            friday_emojis = ["⚡ Energised", "😊 Relieved", "😐 Neutral",
-                             "😩 Tired but okay", "😵 Exhausted and drained"]
+            friday_emojis = ["Energised", "Relieved", "Neutral",
+                             "Tired but okay", "Exhausted and drained"]
             friday_mood = st.selectbox("13. After a full week of college, how do you feel on Friday evening?",
                                        friday_emojis,
                                        index=friday_emojis.index(
@@ -305,20 +318,18 @@ def show(lang: str = "en"):
                                        key="q_friday")
             friday_idx = friday_emojis.index(friday_mood)
 
-        st.markdown("**12b. When you have many tasks at once, how do you typically feel?**")
-        overwhelm_emojis = ["😌 Calm & organised", "🙂 Slightly pressured",
-                            "😤 Quite stressed", "😰 Very overwhelmed", "🤯 Completely overwhelmed"]
-        overwhelm = st.select_slider("Overwhelm level",
+        st.markdown(f"**12b. {t('q_overwhelm', lang)}**")
+        overwhelm_emojis = ["Calm", "Pressured", "Stressed", "Overwhelmed", "Exhausted"]
+        overwhelm = st.radio("Overwhelm level",
                                      options=overwhelm_emojis,
-                                     value=st.session_state.answers.get("overwhelm_label",
-                                                                         overwhelm_emojis[1]),
-                                     key="q_overwhelm", label_visibility="collapsed")
+                                     index=st.session_state.answers.get("overwhelm_idx", 1),
+                                     key="q_overwhelm", horizontal=True, label_visibility="collapsed")
         overwhelm_val = overwhelm_emojis.index(overwhelm) + 1
 
         c15, c16 = st.columns(2)
         with c15:
             self_doubt_opts = ["No, I believe them", "Sometimes", "Yes, I doubt them"]
-            self_doubt_emojis = ["✅ No, I believe them", "🤔 Sometimes", "😟 Yes, I doubt them"]
+            self_doubt_emojis = ["No, I believe them", "Sometimes", "Yes, I doubt them"]
             self_doubt = st.radio("20. When someone praises your work, do you believe them?",
                                   self_doubt_emojis,
                                   index=self_doubt_emojis.index(
@@ -329,7 +340,7 @@ def show(lang: str = "en"):
 
         with c16:
             workload_freq_opts = ["Rarely", "Sometimes", "Often", "Almost always"]
-            workload_emojis = ["😌 Rarely", "🤔 Sometimes", "😔 Often", "😰 Almost always"]
+            workload_emojis = ["Rarely", "Sometimes", "Often", "Almost always"]
             workload_freq = st.radio("21. How often do you feel your workload is too much to handle alone?",
                                      workload_emojis,
                                      index=workload_emojis.index(
@@ -340,13 +351,12 @@ def show(lang: str = "en"):
 
         c17, c18 = st.columns(2)
         with c17:
-            st.markdown("**13b. Do you feel you have enough time in a day to do what you want?**")
-            time_emojis = ["😩 Never enough", "😟 Rarely", "😐 Sometimes", "🙂 Usually", "😄 Always enough"]
-            time_enough = st.select_slider("Time sufficiency",
+            st.markdown(f"**13b. {t('q_time', lang)}**")
+            time_emojis = ["Never", "Rarely", "Sometimes", "Usually", "Always"]
+            time_enough = st.radio("Time sufficiency",
                                            options=time_emojis,
-                                           value=st.session_state.answers.get("time_enough_label",
-                                                                               time_emojis[2]),
-                                           key="q_time", label_visibility="collapsed")
+                                           index=st.session_state.answers.get("time_enough_idx", 2),
+                                           key="q_time", horizontal=True, label_visibility="collapsed")
             time_val = time_emojis.index(time_enough) + 1
 
         with c18:
@@ -374,18 +384,18 @@ def show(lang: str = "en"):
                 st.session_state.answers["sleep_hours"] = sleep_hours
                 st.session_state.answers["phone_hours"] = phone_hours
                 st.session_state.answers["sleep_racing"] = sleep_race_text
-                st.session_state.answers["sleep_racing_label"] = sleep_race
+                st.session_state.answers["sleep_racing_idx"] = sleep_race_val
                 st.session_state.answers["exam_blank"] = 1 if "Blank" in exam_feel else 0
                 st.session_state.answers["friday_mood"] = friday_opts[friday_idx]
                 st.session_state.answers["friday_label"] = friday_mood
                 st.session_state.answers["overwhelm"] = overwhelm_val
-                st.session_state.answers["overwhelm_label"] = overwhelm
+                st.session_state.answers["overwhelm_idx"] = overwhelm_emojis.index(overwhelm)
                 st.session_state.answers["self_doubt"] = self_doubt_opts[self_doubt_idx]
                 st.session_state.answers["self_doubt_label"] = self_doubt
                 st.session_state.answers["workload_freq"] = workload_idx
                 st.session_state.answers["workload_label"] = workload_freq
                 st.session_state.answers["time_enough"] = time_val
-                st.session_state.answers["time_enough_label"] = time_enough
+                st.session_state.answers["time_enough_idx"] = time_emojis.index(time_enough)
                 st.session_state.answers["social_interaction_freq"] = social_freq_val
                 st.session_state.answers["social_freq"] = social_freq
                 st.session_state.current_section = 3
@@ -412,13 +422,12 @@ def show(lang: str = "en"):
                             index=0 if not st.session_state.answers.get("in_club", 0) else 1,
                             horizontal=True, key="q_club")
         with c22:
-            st.markdown("**31. How much do you enjoy solving puzzles or brain games?**")
-            puzzle_emojis = ["😑 Not at all", "🙁 Not much", "😐 Neutral", "🙂 Enjoy it", "🤩 Love it!"]
-            puzzle = st.select_slider("Puzzle enjoyment",
+            st.markdown(f"**31. {t('q_puzzle', lang)}**")
+            puzzle_emojis = ["No", "Low", "Avg", "OK", "Yes!"]
+            puzzle = st.radio("Puzzle enjoyment",
                                       options=puzzle_emojis,
-                                      value=st.session_state.answers.get("puzzle_label",
-                                                                          puzzle_emojis[2]),
-                                      key="q_puzzle", label_visibility="collapsed")
+                                      index=st.session_state.answers.get("puzzle_idx", 2),
+                                      key="q_puzzle", horizontal=True, label_visibility="collapsed")
             puzzle_val = puzzle_emojis.index(puzzle) + 1
 
         st.markdown("**24. Which EdTech platforms do you use?** *(Select all that apply)*")
@@ -471,7 +480,7 @@ def show(lang: str = "en"):
                 st.session_state.answers["has_job"] = 1 if part_job == "Yes" else 0
                 st.session_state.answers["in_club"] = 1 if club == "Yes" else 0
                 st.session_state.answers["puzzle_score"] = puzzle_val
-                st.session_state.answers["puzzle_label"] = puzzle
+                st.session_state.answers["puzzle_idx"] = puzzle_emojis.index(puzzle)
                 st.session_state.answers["edtech_list"] = edtech_selected
                 st.session_state.answers["edtech_platforms"] = max(1, len([e for e in edtech_selected if e != "None"]))
                 st.session_state.answers["hobbies"] = hobbies_selected
@@ -499,13 +508,13 @@ def show(lang: str = "en"):
         st.markdown("""
         <div style="background:rgba(79,70,229,0.10);border:1px solid rgba(99,102,241,0.3);
                     border-radius:12px;padding:16px 20px;font-size:0.9rem;color:#CBD5E1;">
-        🔬 <strong style="color:#A5B4FC;">What happens next?</strong><br><br>
+        ⎋ <strong style="color:#A5B4FC;">What happens next?</strong><br><br>
         After you submit, our AI will:<br>
-        &nbsp;&nbsp;✅ Compute your 7 psychological health scores<br>
-        &nbsp;&nbsp;✅ Predict your ideal learning mode (Online / Offline / Hybrid)<br>
-        &nbsp;&nbsp;✅ Identify your student archetype from 6 personality types<br>
-        &nbsp;&nbsp;✅ Generate a personalised 90-day study roadmap<br>
-        &nbsp;&nbsp;✅ Create a full psychological report for you, your parents, and teachers
+        &nbsp;&nbsp;Compute your 7 psychological health scores<br>
+        &nbsp;&nbsp;Predict your ideal learning mode (Online / Offline / Hybrid)<br>
+        &nbsp;&nbsp;Identify your student archetype from 6 personality types<br>
+        &nbsp;&nbsp;Generate a personalised 90-day study roadmap<br>
+        &nbsp;&nbsp;Create a full psychological report for you, your parents, and teachers
         </div>
         """, unsafe_allow_html=True)
 
@@ -541,7 +550,7 @@ def show(lang: str = "en"):
                                       ["Notes (handwritten)", "Flashcards / Revision Cards"]))
 
                 # ML inference
-                with st.spinner("🤖 Analysing your profile..."):
+                with st.spinner("Analysing your profile..."):
                     try:
                         from utils.preprocessor import encode_input, compute_psychological_scores, get_student_archetype
                         import joblib, os as _os
@@ -606,12 +615,55 @@ def show(lang: str = "en"):
                 st.session_state.submitted = True
                 st.session_state.current_section = 0  # reset for next time
 
-                st.success({"en": "✅ Analysis complete! Redirecting to your results...",
-                            "mr": "✅ विश्लेषण पूर्ण! तुमच्या निकालांकडे जात आहे...",
-                            "hi": "✅ विश्लेषण पूर्ण! आपके परिणामों पर जा रहे हैं..."}[lang if lang in ["en","mr","hi"] else "en"])
+                st.success({"en": "Analysis complete! Redirecting to your results...",
+                            "mr": "विश्लेषण पूर्ण! तुमच्या निकालांकडे जात आहे...",
+                            "hi": "विश्लेषण पूर्ण! आपके परिणामों पर जा रहे हैं..."}[lang if lang in ["en","mr","hi"] else "en"])
                 st.session_state.nav_page = "Results"
                 st.rerun()
 
+
+def _magic_fill():
+    """Auto-fills session state answers with a realistic student profile."""
+    st.session_state.answers.update({
+        "name": "Rushikesh Patil",
+        "gender": "Male",
+        "education_level": "UG Engineering/Technology",
+        "branch": "E&TC Pune",
+        "living_situation": "Hostel",
+        "financial_stress": "Moderate",
+        "study_hours": 5,
+        "attend_hours": 22,
+        "sgpa": 7.8,
+        "atkt": 0,
+        "friends_count": 4,
+        "confidence": 4,
+        "confidence_idx": 3,
+        "engagement": 4,
+        "engagement_idx": 3,
+        "note_style": "My own notes",
+        "study_methods": ["Notes (handwritten)", "Online Videos (YouTube etc.)"],
+        "goal_setting_freq": "Often",
+        "study_env": "Library",
+        "sleep_hours": 6,
+        "phone_hours": 4,
+        "sleep_racing": "Often",
+        "exam_blank": 1,
+        "friday_mood": "Relieved",
+        "overwhelm": 4,
+        "overwhelm_label": "Very overwhelmed",
+        "self_doubt": "Sometimes",
+        "workload_freq": 3,
+        "time_enough": 2,
+        "social_interaction_freq": 2,
+        "has_internship": 0,
+        "has_job": 0,
+        "in_club": 1,
+        "puzzle_score": 4,
+        "hobbies": ["Coding / Tech", "Music"],
+        "extra_activities": ["Household responsibilities"],
+        "fav_subject": "Digital Electronics",
+        "goal_5yr": "Work as a senior VLSI engineer at a leading firm in Pune."
+    })
 
 def _edu_to_type(edu_level: str) -> str:
     mapping = {
